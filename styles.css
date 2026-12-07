@@ -1,0 +1,632 @@
+/* =========================================================
+   Anotador de Truco — estilos
+   Mobile-first. Paleta inspirada en el mazo español:
+   rojo de copas (principal) y dorado de oros (acento).
+   ========================================================= */
+
+/* ---------- Variables de color (claro por defecto) ---------- */
+:root {
+  color-scheme: light dark;
+
+  --copas: #b8232b;          /* rojo de copas: barra y botón +1 */
+  --copas-activo: #9c1c23;
+  --copas-texto: #b8232b;    /* rojo usado como color de texto */
+  --oros: #c98a0c;           /* dorado de oros: separador y borde del modal */
+  --oros-texto: #8a5c00;     /* dorado más oscuro para texto legible sobre papel */
+
+  --papel: #fbf8f1;          /* fondo tipo papel */
+  --superficie: #ffffff;
+  --tinta: #1f1b16;
+  --tinta-suave: #6b6257;
+  --linea: #e2dacb;
+  --sec-fondo: #f2ede2;
+  --sec-fondo-activo: #e6dfd0;
+  --guia: rgba(31, 27, 22, 0.13);
+  --foco: #1f1b16;
+  --sombra: 0 10px 30px rgba(0, 0, 0, 0.18);
+
+  --radio: 12px;
+  --fuente-titulo: "Rye", Georgia, serif;
+  --fuente: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ---------- Modo oscuro automático ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --copas-texto: #ff8a8f;
+    --oros-texto: #e0a83a;
+
+    --papel: #17140f;
+    --superficie: #221e18;
+    --tinta: #f3ede2;
+    --tinta-suave: #b3a998;
+    --linea: #3b342a;
+    --sec-fondo: #2c2720;
+    --sec-fondo-activo: #3a332a;
+    --guia: rgba(243, 237, 226, 0.14);
+    --foco: #f3ede2;
+    --sombra: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent; /* sin highlight azul al tocar */
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--fuente);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+h1, h2, p { margin: 0; }
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+/* Foco visible y consistente para teclado */
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+
+/* Texto solo para lectores de pantalla */
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+[hidden] { display: none !important; }
+
+/* =========================================================
+   Barra superior
+   ========================================================= */
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  padding-top: max(8px, env(safe-area-inset-top));
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+  background: var(--copas);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  --foco: #fff; /* dentro de la barra, el foco se ve en blanco */
+}
+
+.titulo {
+  font-family: var(--fuente-titulo);
+  font-weight: 400;
+  font-size: 1.6rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  margin-right: auto;
+}
+
+/* Selector de modo (control segmentado con radios reales) */
+.modo {
+  display: flex;
+  margin: 0;
+  padding: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.modo label {
+  position: relative;
+  display: block;
+}
+
+.modo input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.modo span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 50px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.modo input:checked + span {
+  background: #fff;
+  color: var(--copas);
+}
+
+.modo input:focus-visible + span {
+  outline: 3px solid #fff;
+  outline-offset: 1px;
+}
+
+/* =========================================================
+   Botones
+   ========================================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radio);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation; /* evita el zoom por doble toque */
+  transition: transform 0.08s, background-color 0.15s, opacity 0.15s;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Botón principal (rojo) */
+.btn-pri {
+  background: var(--copas);
+  color: #fff;
+}
+.btn-pri:active:not(:disabled) { background: var(--copas-activo); }
+
+/* Botón secundario (papel) */
+.btn-sec {
+  background: var(--sec-fondo);
+  color: var(--tinta);
+  border: 1px solid var(--linea);
+}
+.btn-sec:active:not(:disabled) { background: var(--sec-fondo-activo); }
+
+/* Botón de texto discreto */
+.btn-texto {
+  background: transparent;
+  color: var(--copas-texto);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 0 8px;
+}
+
+/* Botón de la barra (deshacer) */
+.btn-barra {
+  background: transparent;
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  padding: 0 12px;
+}
+.btn-barra:active:not(:disabled) { background: rgba(0, 0, 0, 0.18); }
+
+.icono {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* En pantallas muy angostas, el deshacer queda solo con ícono */
+@media (max-width: 350px) {
+  .btn-barra-texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .btn-barra { padding: 0 10px; }
+}
+
+/* =========================================================
+   Contenido y equipos
+   ========================================================= */
+.contenido {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 12px 12px 32px;
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+  padding-bottom: max(32px, env(safe-area-inset-bottom));
+}
+
+/* Dos columnas siempre, como el anotador de papel */
+.equipos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.equipo {
+  min-width: 0; /* deja que la columna se achique en pantallas chicas */
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0 8px;
+}
+
+/* Línea vertical entre los dos equipos */
+.equipo + .equipo {
+  border-left: 2px solid var(--linea);
+}
+
+/* Nombre editable */
+.nombre-wrap { display: block; }
+
+.nombre {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 4px;
+  border: 0;
+  border-bottom: 2px solid var(--linea);
+  border-radius: 0;
+  background: transparent;
+  text-align: center;
+  font-weight: 800;
+  font-size: 1.05rem;
+  text-overflow: ellipsis;
+  cursor: text;
+}
+
+.nombre:hover { border-bottom-color: var(--tinta-suave); }
+
+.nombre:focus-visible {
+  outline: none;
+  border-bottom-color: var(--copas);
+  background: var(--sec-fondo);
+  border-radius: 8px 8px 0 0;
+}
+
+/* Puntaje grande */
+.puntaje {
+  margin-top: 8px;
+  text-align: center;
+  font-family: var(--fuente-titulo);
+  font-size: clamp(3rem, 17vw, 4.5rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.equipo.es-ganador .puntaje { color: var(--copas-texto); }
+
+/* Estado: malas / buenas / faltan */
+.estado {
+  min-height: 2.8em; /* reserva dos líneas para que las columnas no salten */
+  margin-top: 4px;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--tinta-suave);
+}
+
+/* Botones de puntos */
+.botones { margin-top: 6px; }
+
+.btn-mas1 {
+  width: 100%;
+  min-height: 64px;
+  background: var(--copas);
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: 800;
+  box-shadow: 0 3px 0 var(--copas-activo);
+}
+.btn-mas1:active:not(:disabled) {
+  background: var(--copas-activo);
+  box-shadow: none;
+  transform: translateY(2px);
+}
+
+.botones-chicos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.btn-chico {
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
+  background: var(--sec-fondo);
+  border: 1px solid var(--linea);
+  color: var(--tinta);
+  font-size: 1.15rem;
+}
+.btn-chico:active:not(:disabled) { background: var(--sec-fondo-activo); }
+
+.btn-menos { color: var(--copas-texto); }
+
+/* =========================================================
+   Palitos
+   ========================================================= */
+.palitos {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 0;
+  border: 0;
+  border-radius: var(--radio);
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 0.15s;
+}
+
+.palitos:active:not(:disabled) { background: var(--guia); }
+.palitos:disabled { cursor: default; }
+
+/* Cada grupo de 5 es un SVG cuadrado */
+.grupo {
+  display: block;
+  width: 52px;
+  height: 52px;
+  overflow: visible;
+}
+
+/* Cuadrado guía punteado, como las líneas tenues del papel */
+.grupo .guia {
+  fill: none;
+  stroke: var(--guia);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+}
+
+.grupo .palito {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+
+/* Línea recién agregada: se "dibuja" con stroke-dashoffset (pathLength = 1) */
+.grupo .palito.nuevo {
+  stroke-dasharray: 1;
+  animation: trazar 0.32s ease-out both;
+}
+
+@keyframes trazar {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* Separador de "BUENAS" (modo a 30) */
+.buenas {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 150px;
+  margin: 6px 0;
+  color: var(--oros-texto);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+
+.buenas::before,
+.buenas::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--oros);
+}
+
+/* =========================================================
+   Acciones e historial
+   ========================================================= */
+.acciones {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.historial {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 2px solid var(--linea);
+}
+
+.historial-titulo {
+  font-family: var(--fuente-titulo);
+  font-weight: 400;
+  font-size: 1.3rem;
+  text-align: center;
+}
+
+.marcador {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 10px;
+  font-weight: 700;
+}
+
+.marcador-nombre {
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.marcador-num {
+  font-family: var(--fuente-titulo);
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--copas-texto);
+}
+
+.marcador-guion { color: var(--tinta-suave); }
+
+.lista-historial {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.lista-historial li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--linea);
+}
+
+.hist-ganador {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.hist-detalle {
+  flex-shrink: 0;
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+  font-variant-numeric: tabular-nums;
+}
+
+.historial-vacio {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+}
+
+#btn-borrar-historial {
+  display: flex;
+  margin: 14px auto 0;
+}
+
+/* =========================================================
+   Modales (<dialog>)
+   ========================================================= */
+.modal {
+  width: min(92vw, 360px);
+  padding: 24px 20px 20px;
+  border: 3px solid var(--oros);
+  border-radius: 18px;
+  background: var(--superficie);
+  color: var(--tinta);
+  box-shadow: var(--sombra);
+  text-align: center;
+}
+
+.modal::backdrop {
+  background: rgba(20, 12, 8, 0.6);
+}
+
+.modal[open] {
+  animation: aparecer 0.2s ease-out;
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+.modal-titulo {
+  font-family: var(--fuente-titulo);
+  font-weight: 400;
+  font-size: 1.9rem;
+  line-height: 1.15;
+  color: var(--copas-texto);
+  overflow-wrap: anywhere;
+}
+
+.modal-titulo-chico { font-size: 1.4rem; }
+
+.modal-resultado {
+  margin-top: 12px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.modal-texto {
+  margin-top: 8px;
+  color: var(--tinta-suave);
+}
+
+.modal-botones {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.modal-botones .btn {
+  flex: 1;
+  min-height: 50px;
+}
+
+/* =========================================================
+   Movimiento reducido
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .grupo .palito.nuevo {
+    stroke-dashoffset: 0;
+  }
+}

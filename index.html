@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <!-- Seguridad: solo se ejecuta app.js del propio sitio; nada de scripts inline,
+       ni conexiones salientes. Lo único externo son las fuentes de Google. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <!-- Privacidad: no se envía la dirección de la página a terceros (Google Fonts) -->
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#b8232b">
+  <meta name="description" content="Anotador de puntos para el truco argentino. Sin publicidad, sin login, funciona en el celular.">
+  <title>Anotador de Truco</title>
+
+  <!-- Ícono: un grupo de palitos sobre rojo de copas (SVG inline, sin archivos extra) -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b8232b'/%3E%3Cpath d='M8 8h16v16H8zM8 8l16 16' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <!-- Tipografías: Rye (título y números) y Figtree (resto) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Rye&display=swap">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Barra superior: título, modo de partida y deshacer -->
+  <header class="barra">
+    <h1 class="titulo">Truco</h1>
+
+    <fieldset class="modo">
+      <legend class="sr-only">Partida a</legend>
+      <label>
+        <input type="radio" name="modo" value="15">
+        <span>a 15</span>
+      </label>
+      <label>
+        <input type="radio" name="modo" value="30">
+        <span>a 30</span>
+      </label>
+    </fieldset>
+
+    <button id="btn-deshacer" class="btn btn-barra" type="button">
+      <svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M9 14 4 9l5-5" />
+        <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+      </svg>
+      <span class="btn-barra-texto">Deshacer</span>
+    </button>
+  </header>
+
+  <main class="contenido">
+    <!-- Las dos columnas de equipos se generan desde la plantilla #tpl-equipo -->
+    <section id="equipos" class="equipos" aria-label="Equipos"></section>
+
+    <div class="acciones">
+      <button id="btn-nueva" class="btn btn-sec" type="button">Nueva partida</button>
+    </div>
+
+    <!-- Historial de partidas terminadas -->
+    <section class="historial" aria-labelledby="titulo-historial">
+      <h2 id="titulo-historial" class="historial-titulo">Partidas de hoy</h2>
+      <p id="marcador" class="marcador" aria-label="Partidas ganadas"></p>
+      <ol id="lista-historial" class="lista-historial"></ol>
+      <p id="historial-vacio" class="historial-vacio">Todavía no terminó ninguna partida.</p>
+      <button id="btn-borrar-historial" class="btn btn-texto" type="button">Borrar historial</button>
+    </section>
+  </main>
+
+  <!-- Plantilla de la columna de un equipo -->
+  <template id="tpl-equipo">
+    <article class="equipo">
+      <label class="nombre-wrap">
+        <span class="sr-only">Nombre del equipo</span>
+        <input class="nombre" type="text" maxlength="20" autocomplete="off"
+               autocapitalize="words" spellcheck="false" enterkeyhint="done">
+      </label>
+
+      <p class="puntaje"><span class="numero" aria-live="polite">0</span></p>
+      <p class="estado"></p>
+
+      <div class="botones">
+        <button class="btn btn-mas1" type="button" data-delta="1">+1</button>
+        <div class="botones-chicos">
+          <button class="btn btn-chico" type="button" data-delta="2">+2</button>
+          <button class="btn btn-chico" type="button" data-delta="3">+3</button>
+          <button class="btn btn-chico" type="button" data-delta="4">+4</button>
+          <button class="btn btn-chico btn-menos" type="button" data-delta="-1">−1</button>
+        </div>
+      </div>
+
+      <!-- Zona de palitos: tocarla suma 1 -->
+      <button class="palitos" type="button"></button>
+    </article>
+  </template>
+
+  <!-- Modal de fin de partida -->
+  <dialog id="modal-fin" class="modal" aria-labelledby="fin-titulo">
+    <h2 id="fin-titulo" class="modal-titulo"></h2>
+    <p id="fin-resultado" class="modal-resultado"></p>
+    <p id="fin-modo" class="modal-texto"></p>
+    <div class="modal-botones">
+      <button id="fin-deshacer" class="btn btn-sec" type="button">Deshacer</button>
+      <button id="fin-otra" class="btn btn-pri" type="button" autofocus>Otra partida</button>
+    </div>
+  </dialog>
+
+  <!-- Modal genérico de confirmación / aviso -->
+  <dialog id="modal-confirmar" class="modal" aria-labelledby="conf-titulo" aria-describedby="conf-texto">
+    <h2 id="conf-titulo" class="modal-titulo modal-titulo-chico"></h2>
+    <p id="conf-texto" class="modal-texto"></p>
+    <div class="modal-botones">
+      <button id="conf-cancelar" class="btn btn-sec" type="button">Cancelar</button>
+      <button id="conf-aceptar" class="btn btn-pri" type="button">Aceptar</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

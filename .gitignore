@@ -1,0 +1,10 @@
+# Archivos del sistema y del editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Variables de entorno (esta app no usa ninguna, pero por las dudas)
+.env
+.env.*
